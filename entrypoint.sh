@@ -7,6 +7,10 @@ cp /opt/dsh-official/dsh-server-host-page.js "$DSH_HOME/dsh-server-host-page.js"
 cp /opt/dsh-official/host-page.patch.yml "$DSH_HOME/host-page.patch.yml"
 node /opt/dsh-official/proxy.mjs &
 cd /root/workspace
+# Fixed launch token plugin (installed once into the persistent volume).
+if [ ! -d "$DSH_HOME/profiles/web/node_modules/dsh-static-token" ]; then
+  dsh plugin --profile web add dsh-static-token || true
+fi
 set -- dsh --patch "$DSH_HOME/host-page.patch.yml" --profile web --no-open --port 3081
 if [ -n "${TRUSTED_HOST:-}" ]; then
   set -- "$@" --trusted-host "$TRUSTED_HOST"
