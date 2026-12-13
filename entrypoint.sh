@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+umask 077
+export DSH_HOME="${DSH_HOME:-/root/.dsh}"
+mkdir -p "$DSH_HOME" /root/workspace
+cp /opt/dsh-official/dsh-server-host-page.js "$DSH_HOME/dsh-server-host-page.js"
+cp /opt/dsh-official/host-page.patch.yml "$DSH_HOME/host-page.patch.yml"
+node /opt/dsh-official/proxy.mjs &
+cd /root/workspace
+set -- dsh --patch "$DSH_HOME/host-page.patch.yml" --profile web --no-open --port 3081
+if [ -n "${TRUSTED_HOST:-}" ]; then
+  set -- "$@" --trusted-host "$TRUSTED_HOST"
+fi
+exec "$@"
