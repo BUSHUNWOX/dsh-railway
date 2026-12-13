@@ -10,7 +10,10 @@ RUN apt-get update \
 
 # Official DeepSeek Harness distribution (npm), pinned version.
 ARG DSH_VERSION=0.2.2-rc.5
-RUN npm install --global @deepseek-ai/dsh@${DSH_VERSION} --omit=dev --no-audit --no-fund \
+RUN corepack enable pnpm \
+    && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack prepare pnpm@latest --activate \
+    && pnpm --version \
+    && npm install --global @deepseek-ai/dsh@${DSH_VERSION} --omit=dev --no-audit --no-fund \
     && npm cache clean --force
 
 COPY dsh-server-host-page.js host-page.patch.yml proxy.mjs entrypoint.sh /opt/dsh-official/
