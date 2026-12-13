@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-server-host-page
+      name: ./dsh-server-host-page.js
+
+
+
