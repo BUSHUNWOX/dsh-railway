@@ -11,4 +11,10 @@ set -- dsh --patch "$DSH_HOME/host-page.patch.yml" --profile web --no-open --por
 if [ -n "${TRUSTED_HOST:-}" ]; then
   set -- "$@" --trusted-host "$TRUSTED_HOST"
 fi
-exec "$@"
+# Plugin installs/purges make dsh exit expecting a restart; Railway only
+# restarts on failure, so keep relaunching dsh inside the container.
+while true; do
+  "$@" || true
+  echo "dsh exited; restarting in 2s"
+  sleep 2
+done
